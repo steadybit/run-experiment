@@ -28,4 +28,5 @@ jobs:
               if: github.ref == 'refs/heads/main'
               env:
                   SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
-              run: snyk monitor --prune-repeated-subdependencies --target-reference="$GITHUB_REF_NAME"
+                  SNYK_ORG_ID: ${{ vars.SNYK_ORG_ID }}
+              run: snyk monitor --org="$SNYK_ORG_ID" --prune-repeated-subdependencies --target-reference="$GITHUB_REF_NAME"
