@@ -34,7 +34,7 @@
         "globals": "^17.15.0",
         "jest": "^30.5.2",
         "jest-when": "^4.0.3",
-        "prettier": "^3.10.1"
+        "prettier": "^3.10.2"
     },
     "jest": {
         "testEnvironment": "jest-environment-node",
