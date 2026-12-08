@@ -10,17 +10,27 @@ on:
 permissions:
     contents: write
 
+# a release that finishes later must not move the major tag back to an older build
+concurrency:
+    group: release
+    cancel-in-progress: false
+
 jobs:
     release:
-        if: github.ref == 'refs/heads/main'
         runs-on: ubuntu-latest
         steps:
+            - uses: actions/checkout@v6
             - name: validate version
               env:
                   VERSION: ${{ inputs.version }}
               run: |
+                  [[ "$GITHUB_REF" == refs/heads/main ]] || { echo "::error::run the release from main"; exit 1; }
                   [[ "$VERSION" =~ ^v[0-9]+\.[0-9]+(\.[0-9]+)?$ ]] || { echo "::error::version must look like v1.27"; exit 1; }
-            - uses: actions/checkout@v6
+                  LATEST=$(git ls-remote --tags --refs origin | sed 's|.*refs/tags/||' | { grep -E "^${VERSION%%.*}\.[0-9]" || true; } | sort -V | tail -1)
+                  if [[ -n "$LATEST" && "$(printf '%s\n%s\n' "$LATEST" "$VERSION" | sort -V | tail -1)" != "$VERSION" || "$LATEST" == "$VERSION" ]]; then
+                      echo "::error::$VERSION must be higher than the latest release $LATEST"
+                      exit 1
+                  fi
             - uses: actions/setup-node@v6
               with:
                   node-version: 24
