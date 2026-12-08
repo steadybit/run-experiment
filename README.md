@@ -78,3 +78,10 @@ with:
   apiAccessToken: ${{ secrets.STEADYBIT_API_ACCESS_TOKEN }}
   experimentKey: 'EXPERIMENT-1'
 ```
+
+## Release
+
+`dist/` is not committed on `main`. Run the
+[release workflow](https://github.com/steadybit/run-experiment/actions/workflows/release.yml) with a version like `v1.27`:
+it builds `dist/`, commits it on top of `main`, tags that commit with the version and moves the major tag (`v1`) to it.
+Reference the action by a tag: `main` has no `dist/`, so `@main` doesn't run.

@@ -1,0 +1,44 @@
+name: release
+
+on:
+    workflow_dispatch:
+        inputs:
+            version:
+                description: 'Version to release, e.g. v1.27'
+                required: true
+
+permissions:
+    contents: write
+
+jobs:
+    release:
+        if: github.ref == 'refs/heads/main'
+        runs-on: ubuntu-latest
+        steps:
+            - name: validate version
+              env:
+                  VERSION: ${{ inputs.version }}
+              run: |
+                  [[ "$VERSION" =~ ^v[0-9]+\.[0-9]+(\.[0-9]+)?$ ]] || { echo "::error::version must look like v1.27"; exit 1; }
+            - uses: actions/checkout@v6
+            - uses: actions/setup-node@v6
+              with:
+                  node-version: 24
+            - run: npm install -g npm@12
+            # also builds dist/ through the prepare lifecycle script
+            - run: npm ci
+            - run: npm run lint
+            - run: npm test
+            # dist/ is only committed on the release commit, which is reachable from the tags but not from main.
+            - name: commit dist/ and push tags
+              env:
+                  VERSION: ${{ inputs.version }}
+              run: |
+                  MAJOR="${VERSION%%.*}"
+                  git config user.name 'github-actions[bot]'
+                  git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+                  git add -f dist
+                  git commit -m "chore: release $VERSION"
+                  git tag "$VERSION"
+                  git tag -f "$MAJOR"
+                  git push --atomic origin "refs/tags/$VERSION" "+refs/tags/$MAJOR"
