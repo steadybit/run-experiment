@@ -18,6 +18,26 @@ jobs:
             - run: npm ci
             - run: npm run lint
             - run: npm test
+            # Runs the bundled dist/ through action.yml against a fake API: the expected request proves the bundle loads
+            # and reaches the network; the step itself fails on the 404, so only the request log decides.
+            - name: start a fake Steadybit API
+              run: |
+                  node -e "require('http').createServer((req, res) => { require('fs').appendFileSync(process.env.RUNNER_TEMP + '/smoke.log', req.method + ' ' + req.url + ' ' + req.headers.authorization + '\\n'); res.writeHead(404); res.end(); }).listen(8080)" &
+                  for _ in $(seq 20); do nc -z localhost 8080 && exit 0; sleep 0.5; done
+                  exit 1
+            - name: run the bundled action against it
+              uses: ./
+              continue-on-error: true
+              with:
+                  baseURL: http://localhost:8080
+                  apiAccessToken: smoke-token
+                  experimentKey: SMOKE-1
+            - name: expect the action to have called the API
+              run: |
+                  grep -qx 'GET /api/experiments/SMOKE-1 accessToken smoke-token' "$RUNNER_TEMP/smoke.log" && exit 0
+                  cat "$RUNNER_TEMP/smoke.log" 2>/dev/null
+                  echo "::error::the bundled action did not reach the API"
+                  exit 1
             - name: '[main] set up snyk'
               if: github.ref == 'refs/heads/main'
               uses: steadybit/extension-kit/.github/actions/setup-snyk@main # NOSONAR githubactions:S7637 - our own action
