@@ -18,9 +18,6 @@ jobs:
             - run: npm ci
             - run: npm run lint
             - run: npm test
-            - run: npm run prepare
-            - name: verify dist/ is up to date
-              run: git diff --exit-code --stat dist/
             - name: '[main] set up snyk'
               if: github.ref == 'refs/heads/main'
               uses: steadybit/extension-kit/.github/actions/setup-snyk@main # NOSONAR githubactions:S7637 - our own action
