@@ -31,7 +31,7 @@
         "@jest/globals": "^30.5.2",
         "@vercel/ncc": "^0.45.1",
         "eslint": "^10.17.0",
-        "globals": "^17.15.0",
+        "globals": "^17.15.1",
         "jest": "^30.5.2",
         "jest-when": "^4.0.3",
         "prettier": "^3.10.3"
